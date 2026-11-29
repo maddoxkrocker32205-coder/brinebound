@@ -112,7 +112,7 @@ const TILES = [
 ];
 // a textured box into the chunk arrays; texture coordinates in metres so neighbouring pieces line up
 function boxA(A, x0, y0, z0, x1, y1, z1, tile, shade) {
-  appendRoundedBox(A, x0, y0, z0, x1, y1, z1, [tile, tile, tile, tile, tile, tile], shade, 0);
+  appendRoundedBox(A, x0, y0, z0, x1, y1, z1, [tile, tile, tile, tile, tile, tile], shade, 0.03);
 }
 // a slanted slab (a roof): the top surface rises from the south edge (y0) to the north edge (y1)
 function slopeA(A, x, y, z, rot, tile, shade, th = 0.12) {
@@ -149,9 +149,20 @@ export function emitPiece(w, A, x, y, z, id) {
     for (const b of STAIRS) { const t = turn(b, rot); boxA(A, x + t[0], y + t[1], z + t[2], x + t[3], y + t[4], z + t[5], TL.floor, 0.95); }
     return;
   }
-  if (s === 'roof') { slopeA(A, x, y, z, rotOf(id), TL.roof, 0.92); return; }
+  if (s === 'roof') {
+    slopeA(A, x, y, z, rotOf(id), TL.roof, 0.92);
+    const t = turn([0, 0, 1.0, 1, 0.1, 1.08], rotOf(id));                         // fascia board under the eave
+    boxA(A, x + t[0], y + t[1], z + t[2], x + t[3], y + t[4], z + t[5], TL.frame, 0.8);
+    return;
+  }
   const p = parts(id);
-  if (p.floor) boxA(A, x, y, z, x + 1, y + 0.16, z + 1, TL.floor, 0.95);
+  if (p.floor) {
+    boxA(A, x, y + 0.06, z, x + 1, y + 0.16, z + 1, TL.floor, 0.95);
+    boxA(A, x - 0.01, y - 0.02, z - 0.01, x + 1.01, y + 0.06, z + 0.06, TL.frame, 0.78);   // rim joists
+    boxA(A, x - 0.01, y - 0.02, z + 0.94, x + 1.01, y + 0.06, z + 1.01, TL.frame, 0.78);
+    boxA(A, x - 0.01, y - 0.02, z + 0.06, x + 0.06, y + 0.06, z + 0.94, TL.frame, 0.78);
+    boxA(A, x + 0.94, y - 0.02, z + 0.06, x + 1.01, y + 0.06, z + 0.94, TL.frame, 0.78);
+  }
   // west edge: x = const; north edge: z = const. dir: 0 west, 1 north
   const edge = (kind, dir) => {
     const top = kind === 3 && doorBelow(w, x, y, z, dir ? 'north' : 'west');
@@ -161,7 +172,11 @@ export function emitPiece(w, A, x, y, z, id) {
       else boxA(A, x + b0, y + y0, z + a0, x + b1, y + y1, z + a1, tile, sh);
     };
     const r = R - 0.01;
-    if (kind === 1) B(-r, 0, 0, r, 1, 1, TL.panel, 0.95);
+    if (kind === 1 || kind === 2) {
+      B(-R - 0.02, 0, 0, R + 0.02, 0.07, 1, TL.frame, 0.82);          // skirting
+      B(-R - 0.02, 0.94, 0, R + 0.02, 1, 1, TL.frame, 0.82);          // top plate
+    }
+    if (kind === 1) B(-r, 0.07, 0, r, 0.94, 1, TL.panel, 0.95);
     else if (kind === 2) {
       B(-r, 0, 0, r, 0.36, 1, TL.panel, 0.95); B(-r, 0.84, 0, r, 1, 1, TL.panel, 0.95);
       B(-r, 0.36, 0, r, 0.84, 0.16, TL.panel, 0.95); B(-r, 0.36, 0.84, r, 0.84, 1, TL.panel, 0.95);
