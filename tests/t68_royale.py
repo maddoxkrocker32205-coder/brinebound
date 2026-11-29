@@ -18,6 +18,8 @@ async def main():
               G.royale.phase = 'shrink'; G.royale.t = 0.05; G.royale.update(0.1);
               return { a, stage: G.royale.stage, r: G.royale.r }; }''')
             print(r)
+            e = await page.evaluate('''() => { const G = window.__brinebound; G.royale.win(); const el = document.getElementById('royaleEnd'); return [el.className, el.querySelector('.re-head').textContent]; }''')
+            print(e); assert e[1] == 'VICTORY ROYALE' and 'hidden' not in e[0]
             await shot(page, 'royale')
             errs = [l for l in logs if 'error' in l.lower()]
             print(errs[-5:] or 'no errors')

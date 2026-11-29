@@ -23,7 +23,7 @@ export class Royale {
       new THREE.MeshBasicMaterial({ color: 0x9b4dff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, fog: false }));
     this.wall.visible = false; this.wall.frustumCulled = false;
     G.scene.add(this.wall);
-    this.el = document.getElementById('royale');
+    this.el = document.getElementById('royale'); this.endEl = document.getElementById('royaleEnd');
   }
   setActive(on) { if (on && !this.active) this.start(); else if (!on && this.active) this.stop(); }
   start() {
@@ -33,12 +33,21 @@ export class Royale {
     this.toX = this.cx; this.toZ = this.cz; this.toR = this.r;
     this.stage = -1; this.t = 6; this.phase = 'hold'; this.tick = 0;
     this.stats = { elims: 0, time: 0, stormDmg: 0, dealt: 0 };
-    this.warned = false; this.over = false;
+    this.warned = false; this.over = false; if (this.endEl) this.endEl.classList.add('hidden');
     this.wall.visible = true;
     this.g.ui.toast('Storm Royale', 'A storm will close over the chart. Stay inside the circle and be the last ship afloat.', 'curse');
     this.render();
   }
-  stop() { this.active = false; this.wall.visible = false; if (this.el) this.el.classList.add('hidden'); }
+  showEnd(win, place) {
+    const e = this.endEl; if (!e) return;
+    const s = this.stats;
+    e.className = win ? 'win' : '';
+    e.querySelector('.re-head').textContent = win ? 'VICTORY ROYALE' : 'ELIMINATED';
+    e.querySelector('.re-place').textContent = win ? '#1 of the fleet' : `Placed #${place}`;
+    e.querySelector('.re-stats').textContent = `${s.elims} elims · survived ${fmtTime(s.time)} · ${Math.round(s.stormDmg)} storm damage`;
+    clearTimeout(this.endT); this.endT = setTimeout(() => e.classList.add('hidden'), 9000);
+  }
+  stop() { if (this.endEl) this.endEl.classList.add('hidden'); this.active = false; this.wall.visible = false; if (this.el) this.el.classList.add('hidden'); }
   nextStage() {
     this.stage++;
     const S = STAGES[this.stage];
@@ -102,12 +111,12 @@ export class Royale {
   }
   onPlayerDeath() {
     if (!this.active || this.over) return;
-    this.over = true; this.render();
+    this.over = true; this.render(); this.showEnd(false, this.alive());
     this.g.ui.toast('Eliminated', `Placed #${this.alive()} · ${this.stats.elims} elims · survived ${fmtTime(this.stats.time)} · ${Math.round(this.stats.stormDmg)} storm damage.`, 'bad');
     this.wall.visible = false;
   }
   win() {
-    this.over = true; this.render(); this.wall.visible = false;
+    this.over = true; this.render(); this.wall.visible = false; this.showEnd(true, 1);
     this.g.sfx.curse();
     this.g.ui.toast('VICTORY ROYALE', `${this.stats.elims} elims · survived ${fmtTime(this.stats.time)} · ${Math.round(this.stats.stormDmg)} storm damage taken.`, 'chapter');
   }
