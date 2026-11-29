@@ -368,9 +368,9 @@ export class UI {
     if (this.cache.stuck !== n) { this.cache.stuck = n; $('stuckText').textContent = n > 0 ? `Hold still… ${n}` : 'Up you come'; }
     $('stuckFill').style.width = `${Math.min(100, (1 - t / 7) * 100).toFixed(1)}%`;
   }
-  pickup(text) {
+  pickup(text, rarity = '') {
     const el = document.createElement('div');
-    el.className = 'pick'; el.textContent = text;
+    el.className = 'pick' + (rarity ? ' r-' + rarity : ''); el.textContent = text;
     const box = $('pickup');
     box.appendChild(el);
     while (box.children.length > 4) box.removeChild(box.firstChild);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { W, D, H, SEA, WATER_Y, FLOOR, WORLD_Y_SHIFT, LEGACY_W, LEGACY_D, PREVIOUS_MAP_W, SEED, B, BLOCKS, ITEMS, RECIPES, DEFAULT_HOTBAR, VERSION, clamp, wrapAngle } from './config.js';
+import { W, D, H, SEA, WATER_Y, FLOOR, WORLD_Y_SHIFT, LEGACY_W, LEGACY_D, PREVIOUS_MAP_W, SEED, B, BLOCKS, ITEMS, rarityOf, RECIPES, DEFAULT_HOTBAR, VERSION, clamp, wrapAngle } from './config.js';
 import { World, TERRAIN, CRISP } from './world.js';
 import { Ocean, waveHeight, waveState } from './water.js';
 import { Sky, CYCLE } from './sky.js';
@@ -1386,7 +1386,7 @@ export class Game {
     H.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
     H.scale.set(b[3] - b[0] + 0.01, b[4] - b[1] + 0.01, b[5] - b[2] + 0.01);
   }
-  give(item, n = 1) { this.inv[item] = (this.inv[item] || 0) + n; this.ui.pickup(`+${n} ${ITEMS[item].name}`); }
+  give(item, n = 1) { this.inv[item] = (this.inv[item] || 0) + n; this.ui.pickup(`+${n} ${ITEMS[item].name}`, rarityOf(ITEMS[item])); }
   breakBlock(x, y, z, id, part) {
     if (id === B.BEDROCK) return;
     const bd = BLOCKS[id];
