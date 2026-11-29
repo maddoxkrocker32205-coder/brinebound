@@ -107,7 +107,7 @@ export function partBoxes(w, x, y, z, id) {
 
 // ---------------------------------------------------------------- drawing
 const TILES = [
-  { panel: T.plank, frame: T.log_side, floor: T.plank, roof: T.wreckwood, post: T.log_side },
+  { panel: T.plank, frame: T.log_side, floor: T.plank, roof: T.plank, post: T.log_side },
   { panel: T.brick, frame: T.whitebrick, floor: T.slate, roof: T.slate, post: T.brick },
 ];
 // a textured box into the chunk arrays; texture coordinates in metres so neighbouring pieces line up
@@ -150,7 +150,7 @@ export function emitPiece(w, A, x, y, z, id) {
     return;
   }
   if (s === 'roof') {
-    slopeA(A, x, y, z, rotOf(id), TL.roof, 0.92);
+    slopeA(A, x, y, z, rotOf(id), TL.roof, 1.0);
     const t = turn([0, 0, 1.0, 1, 0.1, 1.08], rotOf(id));                         // fascia board under the eave
     boxA(A, x + t[0], y + t[1], z + t[2], x + t[3], y + t[4], z + t[5], TL.frame, 0.8);
     return;
