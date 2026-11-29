@@ -22,6 +22,7 @@ export class Ping {
     this.x = o.x + _d.x * t; this.y = o.y + _d.y * t; this.z = o.z + _d.z * t;
     this.t = LIFE;
     G.ui.pickup('Ping placed');
+    if (G.net && G.net.role) G.net.sendChat(`Ping at ${Math.round(this.x)}, ${Math.round(this.z)}`);
   }
   update(dt) {
     const el = this.el, G = this.g;

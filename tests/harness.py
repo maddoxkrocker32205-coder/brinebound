@@ -28,7 +28,7 @@ async def setup(p, mobile=False, w=1280, h=720):
     return b, page, logs
 
 async def load(page):
-    await page.goto('http://127.0.0.1:8765/brinebound.html')
+    await page.goto('http://127.0.0.1:8765/brinebound-offline.html')
     await page.wait_for_function('window.__brinebound && window.__brinebound.state === "title"', timeout=60000)
 
 async def shot(page, name):
