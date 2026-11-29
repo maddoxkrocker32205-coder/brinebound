@@ -77,9 +77,9 @@ export class Royale {
     if (this.tick >= 1) {
       this.tick = 0;
       const S = STAGES[Math.max(0, this.stage)];
-      for (const s of G.hollows) if (!s.sinking && s.kind !== 'hollow' && !this.inside(s.pos.x, s.pos.z)) { s.stormKilled = true; s.damage(S.dmg * 4, G); }
+      for (const s of G.hollows) if (!s.sinking && s.kind !== 'hollow' && !this.inside(s.pos.x, s.pos.z)) { s.stormKilled = true; s.damage(S.dmg * 4, G, true); }
       const ref = G.fleet.ref();
-      if (P.alive && !this.inside(ref.x, ref.z)) { P.hurt(S.dmg, null); this.stats.stormDmg += S.dmg; if (G.sloop && !G.sloop.sinking && !this.inside(G.sloop.pos.x, G.sloop.pos.z)) G.sloop.damage(S.dmg * 2, G); }
+      if (P.alive && !this.inside(ref.x, ref.z)) { P.hurt(S.dmg, null); this.stats.stormDmg += S.dmg; if (G.sloop && !G.sloop.sinking && !this.inside(G.sloop.pos.x, G.sloop.pos.z)) G.sloop.damage(S.dmg * 2, G, true); }
     }
     this.render();
   }
