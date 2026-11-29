@@ -14,6 +14,7 @@ import { Fleet } from './fleet.js';
 import { Royale } from './royale.js';
 import { DamageNumbers } from './dmgnums.js';
 import { Ping } from './ping.js';
+import { Radar } from './radar.js';
 import { Crews, FACTIONS } from './crews.js';
 import { Guns, GUN_DEFS, isGun } from './guns.js';
 import { isCode, parts as pieceParts } from './pieces.js';
@@ -97,6 +98,7 @@ export class Game {
     this.royale = new Royale(this);
     this.dmgNums = new DamageNumbers(this);
     this.ping = new Ping(this);
+    this.radar = new Radar(this);
     this.crews = new Crews(this);
     this.guns = new Guns(this);
     this.sfx = new Sfx();
@@ -593,7 +595,7 @@ export class Game {
     } catch (err) {
       console.error(err);
     }
-    try { this.net.update(dt); this.dmgNums.update(dt); this.ping.update(dt); } catch (err) { console.error(err); }
+    try { this.net.update(dt); this.dmgNums.update(dt); this.ping.update(dt); this.radar.update(dt); } catch (err) { console.error(err); }
     this.sky.update(this.time, this.camera.position, this.weather.storm, dt);
     this.ocean.setShips(this.state === 'title' || this.state === 'loading' ? [this.sloop] : [this.sloop, ...this.hollows]);
     this.ocean.update(this.waveTime, this.camera.position, this.sky, this.weather.storm, waveState.amp);
