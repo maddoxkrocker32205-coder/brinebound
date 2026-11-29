@@ -388,6 +388,7 @@ export class UI {
     while (this.toastsEl.children.length > 2) this.toastsEl.removeChild(this.toastsEl.firstChild);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, tone === 'chapter' ? 6000 : 4400);
   }
+  hitMarker(heavy) { const c = $('crosshair'); if (!c) return; c.classList.remove('hm', 'hmh'); void c.offsetWidth; c.classList.add(heavy ? 'hmh' : 'hm'); }
   flashDamage() { const v = $('vignette'); v.classList.remove('hit'); void v.offsetWidth; v.classList.add('hit'); }
   flashScreen() { const v = $('flashScreen'); v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); }
   fade(on) { $('fade').classList.toggle('on', on); }

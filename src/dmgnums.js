@@ -22,6 +22,7 @@ export class DamageNumbers {
     const G = this.g;
     if (G.state !== 'play' || amount < 0.5) return;
     if (Math.hypot(x - G.camera.position.x, z - G.camera.position.z) > RANGE) return;
+    G.ui.hitMarker(amount >= 25);
     const it = this.items[this.next]; this.next = (this.next + 1) % MAX;
     it.t = LIFE; it.x = x; it.y = y; it.z = z; it.ox = (Math.random() - 0.5) * 40;
     const big = amount >= 25;
