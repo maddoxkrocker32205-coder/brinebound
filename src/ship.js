@@ -761,9 +761,10 @@ export class Ship {
     return n ? { n, x: sx / n, z: sz / n } : null;
   }
   hullHits(world, x, z, h) { return !!this.groundContact(world, x, z, h); }
-  damage(n, G) {
+  damage(n, G, quiet = false) {
     if (this.sinking) return;
     this.hp -= n * this.armorMul;
+    if (!quiet && G.dmgNums) G.dmgNums.spawn(this.pos.x, this.pos.y + 6, this.pos.z, n * this.armorMul, 'ship');
     if (this.hp <= 0) { this.hp = 0; this.sinking = true; this.sinkT = 0; this.speed = 0; G.onShipSunk(this); }
   }
   // where gun i's muzzle is in the world, and the way it points

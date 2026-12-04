@@ -66,6 +66,7 @@ export class Skeleton {
   hurt(n, dir) {
     if (this.state === 'dying') return;
     this.hp -= n; this.flash = 1;
+    this.g.dmgNums.spawn(this.pos.x, this.pos.y + this.height, this.pos.z, n);
     if (this.state === 'rising') { if (this.hp <= 0) this.die(true); return; }
     if (dir && !this.captain) { this.tryMove(dir.x * 0.6, dir.z * 0.6); this.vy = 3.5; this.onGround = false; }
     this.g.particles.burst(this.pos.x, this.pos.y + 1.2, this.pos.z, BONE, 6, 2, 2, 14, 0.5, 0.3);

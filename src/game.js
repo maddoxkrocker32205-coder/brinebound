@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { W, D, H, SEA, WATER_Y, FLOOR, WORLD_Y_SHIFT, LEGACY_W, LEGACY_D, PREVIOUS_MAP_W, SEED, B, BLOCKS, ITEMS, RECIPES, DEFAULT_HOTBAR, VERSION, clamp, wrapAngle } from './config.js';
+import { W, D, H, SEA, WATER_Y, FLOOR, WORLD_Y_SHIFT, LEGACY_W, LEGACY_D, PREVIOUS_MAP_W, SEED, B, BLOCKS, ITEMS, rarityOf, RECIPES, DEFAULT_HOTBAR, VERSION, clamp, wrapAngle } from './config.js';
 import { World, TERRAIN, CRISP } from './world.js';
 import { Ocean, waveHeight, waveState } from './water.js';
 import { Sky, CYCLE } from './sky.js';
@@ -11,6 +11,10 @@ import { Physics, kindOf } from './physics.js';
 import { Hook } from './hook.js';
 import { Builder, withoutPart } from './build.js';
 import { Fleet } from './fleet.js';
+import { Royale } from './royale.js';
+import { DamageNumbers } from './dmgnums.js';
+import { Ping } from './ping.js';
+import { Radar } from './radar.js';
 import { Crews, FACTIONS } from './crews.js';
 import { Guns, GUN_DEFS, isGun } from './guns.js';
 import { isCode, parts as pieceParts } from './pieces.js';
@@ -91,6 +95,10 @@ export class Game {
     this.hook = new Hook(this);
     this.builder = new Builder(this);
     this.fleet = new Fleet(this);
+    this.royale = new Royale(this);
+    this.dmgNums = new DamageNumbers(this);
+    this.ping = new Ping(this);
+    this.radar = new Radar(this);
     this.crews = new Crews(this);
     this.guns = new Guns(this);
     this.sfx = new Sfx();
@@ -587,7 +595,7 @@ export class Game {
     } catch (err) {
       console.error(err);
     }
-    try { this.net.update(dt); } catch (err) { console.error(err); }
+    try { this.net.update(dt); this.dmgNums.update(dt); this.ping.update(dt); this.radar.update(dt); } catch (err) { console.error(err); }
     this.sky.update(this.time, this.camera.position, this.weather.storm, dt);
     this.ocean.setShips(this.state === 'title' || this.state === 'loading' ? [this.sloop] : [this.sloop, ...this.hollows]);
     this.ocean.update(this.waveTime, this.camera.position, this.sky, this.weather.storm, waveState.amp);
@@ -756,6 +764,7 @@ export class Game {
     const I = this.input, P = this.player;
     I.update(dt);
     if (this.wheel && (I.take('esc') || I.take('menu'))) this.closeWheel();
+    if (I.take('ping')) this.ping.drop();
     if (I.take('emote')) { if (this.wheel) this.closeWheel(true); else this.openWheel(); }
     if (this.wheel) this.updateWheel();
     if (I.take('map')) { this.openSheet('map'); return; }
@@ -817,6 +826,7 @@ export class Game {
     this.npcs.update(dt);
     if (crew) this.quests.chartNearby(dt); else this.quests.update(dt);
     this.weather.update(dt);
+    if (!crew) this.royale.update(dt);
     this.life.update(dt);
     this.fauna.update(dt);
     this.world.processDirty(3);
@@ -1381,7 +1391,7 @@ export class Game {
     H.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
     H.scale.set(b[3] - b[0] + 0.01, b[4] - b[1] + 0.01, b[5] - b[2] + 0.01);
   }
-  give(item, n = 1) { this.inv[item] = (this.inv[item] || 0) + n; this.ui.pickup(`+${n} ${ITEMS[item].name}`); }
+  give(item, n = 1) { this.inv[item] = (this.inv[item] || 0) + n; this.ui.pickup(`+${n} ${ITEMS[item].name}`, rarityOf(ITEMS[item])); }
   breakBlock(x, y, z, id, part) {
     if (id === B.BEDROCK) return;
     const bd = BLOCKS[id];
@@ -2034,6 +2044,7 @@ export class Game {
     return { gold, items };
   }
   onShipSunk(ship) {
+    this.royale.onShipSunk(ship);
     if (ship !== this.sloop && this.player.mode === 'deck' && this.player.ship === ship) this.player.leaveShip(ship);
     for (let k = 0; k < 4; k++) this.after(k * 0.5, () => this.physics.splinters(ship.pos.x + (Math.random() - 0.5) * 4, ship.pos.y + 1.5, ship.pos.z + (Math.random() - 0.5) * 8, ship.hullHex || 0x6b4426, 8, 5));
     if (ship === this.sloop) {
@@ -2138,6 +2149,7 @@ export class Game {
   }
   onPlayerDeath() {
     const P = this.player;
+    this.royale.onPlayerDeath();
     if (P.mode === 'helm') { if (this.net.inCrew) this.net.leaveHelm(); else if (this.sloop) this.sloop.sailLvl = 0; }
     const lost = this.gold, lostLoot = this.dropLoot();
     this.gold = 0;

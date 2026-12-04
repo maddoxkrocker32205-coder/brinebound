@@ -81,6 +81,7 @@ export class Tentacle {
     if (!this.alive) return;
     this.hp -= n; this.flash = 1;
     const tip = this.segs[(N / 2) | 0].position;
+    this.K.g.dmgNums.spawn(tip.x, tip.y + 2, tip.z, n, 'big');
     this.K.g.particles.burst(tip.x, tip.y, tip.z, 0x8a3a6a, 10, 2.2, 2, 12, 0.7, 0.8);
     if (this.hp <= 0) {
       this.alive = false;

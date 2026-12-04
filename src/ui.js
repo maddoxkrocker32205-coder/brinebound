@@ -368,9 +368,9 @@ export class UI {
     if (this.cache.stuck !== n) { this.cache.stuck = n; $('stuckText').textContent = n > 0 ? `Hold still… ${n}` : 'Up you come'; }
     $('stuckFill').style.width = `${Math.min(100, (1 - t / 7) * 100).toFixed(1)}%`;
   }
-  pickup(text) {
+  pickup(text, rarity = '') {
     const el = document.createElement('div');
-    el.className = 'pick'; el.textContent = text;
+    el.className = 'pick' + (rarity ? ' r-' + rarity : ''); el.textContent = text;
     const box = $('pickup');
     box.appendChild(el);
     while (box.children.length > 4) box.removeChild(box.firstChild);
@@ -388,6 +388,7 @@ export class UI {
     while (this.toastsEl.children.length > 2) this.toastsEl.removeChild(this.toastsEl.firstChild);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, tone === 'chapter' ? 6000 : 4400);
   }
+  hitMarker(heavy) { const c = $('crosshair'); if (!c) return; c.classList.remove('hm', 'hmh'); void c.offsetWidth; c.classList.add(heavy ? 'hmh' : 'hm'); }
   flashDamage() { const v = $('vignette'); v.classList.remove('hit'); void v.offsetWidth; v.classList.add('hit'); }
   flashScreen() { const v = $('flashScreen'); v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); }
   fade(on) { $('fade').classList.toggle('on', on); }

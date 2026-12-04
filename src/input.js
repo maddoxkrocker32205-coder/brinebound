@@ -1,7 +1,7 @@
 // Keyboard, mouse, touch and standard-layout gamepads (including DualSense).
 const KEY_ACTIONS = {
   KeyF: 'use', KeyE: 'e', KeyQ: 'q', KeyR: 'repair', KeyM: 'map', KeyC: 'slide', KeyX: 'mat', Tab: 'craft',
-  Space: 'jump', KeyG: 'emote', Escape: 'esc', KeyJ: 'quests', KeyI: 'bag', KeyB: 'bag', KeyV: 'view', KeyP: 'menu', KeyT: 'chat', Enter: 'chat',
+  Space: 'jump', KeyG: 'emote', KeyZ: 'ping', Escape: 'esc', KeyJ: 'quests', KeyI: 'bag', KeyB: 'bag', KeyV: 'view', KeyP: 'menu', KeyT: 'chat', Enter: 'chat',
 };
 
 export class Input {
